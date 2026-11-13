@@ -1,0 +1,21 @@
+flowchart TD
+    A([Start]) --> B[/"Inputs: engine data (RJ43)<br/>Tt4, h_PR, γc, cpc, γt, cpt<br/>π_d,max, π_b, η_b, π_n, P0/P9"/]
+    B --> C[/"Sweep ranges<br/>M0 = 0.5 … 6.0, altitude = 0 … 30 km"/]
+    C --> D["For each altitude h:<br/>ISA → T0, P0, ρ0, a0"]
+    D --> E["For each M0:<br/>V0 = M0·a0<br/>τr = 1 + (γ−1)/2·M0²,  πr = τr^(γ/(γ−1))"]
+    E --> F{"Cycle?"}
+    F -- Ideal --> G["τλ = Tt4/T0<br/>f = cp·T0(τλ−τr)/h_PR<br/>F/ṁ0 = a0·M0(√(τλ/τr) − 1)"]
+    F -- Real --> H["η_R(M0) from MIL-E-5007D<br/>π_d = π_d,max·η_R<br/>τλ = cpt·Tt4/(cpc·T0)<br/>f = (τλ−τr)/(η_b·h_PR/(cpc·T0) − τλ)"]
+    H --> I["Pt9/P9 = (P0/P9)·πr·π_d·π_b·π_n<br/>M9, T9/T0, V9/a0"]
+    I --> J["F/ṁ0 = a0[(1+f)V9/a0 − M0 + pressure term]"]
+    G --> K{"τλ > τr and F/ṁ0 > 0 ?"}
+    J --> K
+    K -- No --> L["Mark point invalid<br/>(no heat addition possible)"]
+    K -- Yes --> M["TSFC = f/(F/ṁ0)<br/>η_O = F·V0/(f·h_PR)<br/>η_P = F·V0/(F·V0 + ½(1+f)(V9−V0)²)<br/>η_T = η_O/η_P"]
+    L --> N{"More M0 / h?"}
+    M --> N
+    N -- Yes --> E
+    N -- No --> O["Optimum M0 per altitude<br/>grid bracket + Brent search<br/>(max F/ṁ0, min TSFC, max η_O)"]
+    O --> P["Sensitivity study at design point<br/>(π_d,max, π_b, η_b, π_n, Tt4, γt, P0/P9)"]
+    P --> Q[/"Outputs: CSV tables, plots,<br/>T–s diagram, EngineSim comparison"/]
+    Q --> R([End])

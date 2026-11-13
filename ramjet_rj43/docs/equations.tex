@@ -1,0 +1,285 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\definecolor{accent}{HTML}{1C5CAB}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small AE203 \textbullet{} Group 8 \textbullet{} Ramjet cycle analysis}
+\rhead{\small Equations used in the code}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\mdot}{\dot m}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Ramjet Cycle Analysis --- Equations Used}\\[0.4em]
+{\large AE203 Assignment 2026, Group 8 (Task 8: $M_0$ and altitude)}\\[0.3em]
+{\small Engine: Marquardt RJ43-MA-11 \quad\textbullet\quad Code: \code{ramjet/atmosphere.py}, \code{ramjet/cycle.py}, \code{ramjet/sweep.py}}
+\end{center}
+
+\vspace{0.4em}
+Every equation below is implemented exactly as written in the Python package. The ideal cycle follows Mattingly, \emph{Elements of Propulsion}, \S5.3; the real (non-ideal) cycle follows \S7.3, with the MIL-E-5007D inlet ram-recovery law. Equation numbers are referred to in the report and in code comments.
+
+%-----------------------------------------------------------------
+\section{Stations, symbols and inputs}
+
+\textbf{Stations} (SAE ARP 755): \quad
+0 free stream \quad 1 inlet lip \quad 2 diffuser exit / burner entry \quad 4 burner exit \quad 9 nozzle exit.
+Subscript $t$ denotes a total (stagnation) property; subscripts $c$ and $t$ on $\gamma$, $c_p$, $R$ denote the cold (inlet) and hot (burner/nozzle) gas.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Value used (RJ43 model) \\
+\midrule
+$T_{t4}$ & burner-exit total temperature & 2000 K (assumed) \\
+$h_{PR}$ & fuel lower heating value & 42\,800 kJ/kg \\
+$\gamma_c,\ c_{pc}$ & cold-gas ratio of specific heats, specific heat & 1.40, 1004 J/(kg\,K) \\
+$\gamma_t,\ c_{pt}$ & hot-gas ratio of specific heats, specific heat & 1.30, 1239 J/(kg\,K) \\
+$\pi_{d,\max}$ & diffuser total-pressure ratio (friction only) & 0.95 \\
+$\eta_R(M_0)$ & inlet ram recovery (shock losses), MIL-E-5007D & eq.~\eqref{eq:milspec} \\
+$\pi_b,\ \eta_b$ & burner total-pressure ratio, combustion efficiency & 0.95, 0.96 \\
+$\pi_n$ & nozzle total-pressure ratio & 0.96 \\
+$P_0/P_9$ & nozzle expansion (1 = fully expanded) & 1.0 \\
+$A_0$ & inlet capture area (sizing only) & 0.25 m$^2$ (assumed) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Gas constants follow from $\gamma$ and $c_p$:
+\begin{equation}
+R_c = \frac{\gamma_c-1}{\gamma_c}\,c_{pc}=286.9\ \text{J/(kg\,K)},\qquad
+R_t = \frac{\gamma_t-1}{\gamma_t}\,c_{pt}=285.9\ \text{J/(kg\,K)}.
+\label{eq:R}
+\end{equation}
+
+%-----------------------------------------------------------------
+\section{Atmosphere model (ISA / US Standard Atmosphere 1976)}
+
+Geometric altitude $z$ is converted to geopotential altitude $h$ with $r_E = 6\,356\,766$ m:
+\begin{equation}
+h = \frac{r_E\, z}{r_E + z}.
+\end{equation}
+In each layer $i$ with base $h_b$, base temperature $T_b$, base pressure $p_b$ and lapse rate $\lambda$:
+\begin{align}
+T &= T_b + \lambda\,(h-h_b), \\
+p &= p_b\left(\frac{T}{T_b}\right)^{-g_0/(\lambda R)} \quad (\lambda\neq 0), \qquad
+p = p_b\,\exp\!\left[-\frac{g_0\,(h-h_b)}{R\,T_b}\right] \quad (\lambda = 0), \\
+\rho_0 &= \frac{p}{R\,T}, \qquad a_0 = \sqrt{\gamma_c R_c T_0},
+\end{align}
+with $g_0 = 9.80665$ m/s$^2$, $R = 287.05$ J/(kg\,K), sea level $T = 288.15$ K, $p = 101\,325$ Pa.
+
+\begin{center}
+\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Layer & $h_b$ [km] & $T_b$ [K] & $\lambda$ [K/km] \\
+\midrule
+Troposphere & 0 & 288.15 & $-6.5$ \\
+Tropopause & 11 & 216.65 & 0 \\
+Stratosphere 1 & 20 & 216.65 & $+1.0$ \\
+Stratosphere 2 & 32 & 228.65 & $+2.8$ \\
+Stratopause & 47 & 270.65 & 0 \\
+Mesosphere 1 & 51 & 270.65 & $-2.8$ \\
+Mesosphere 2 & 71 & 214.65 & $-2.0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Base pressures $p_b$ of each layer are obtained by marching these formulas up from sea level.
+
+%-----------------------------------------------------------------
+\section{Free stream and ram ratios (both cycles)}
+
+\begin{align}
+V_0 &= M_0\, a_0, \label{eq:V0}\\
+\tau_r &= \frac{T_{t0}}{T_0} = 1 + \frac{\gamma_c-1}{2}M_0^2, \label{eq:taur}\\
+\pi_r &= \frac{P_{t0}}{P_0} = \tau_r^{\,\gamma_c/(\gamma_c-1)}. \label{eq:pir}
+\end{align}
+
+%-----------------------------------------------------------------
+\section{Ideal ramjet}
+
+\textbf{Assumptions:} isentropic diffuser and nozzle ($\pi_d=\pi_n=1$), no burner pressure loss ($\pi_b=1$), complete combustion ($\eta_b=1$), one perfect gas throughout ($\gamma=\gamma_c$, $c_p=c_{pc}$), fully expanded nozzle ($P_9=P_0$), and $f\ll 1$.
+
+\begin{align}
+\tau_\lambda &= \frac{T_{t4}}{T_0}, \label{eq:taul_ideal}\\[2pt]
+f &= \frac{c_p T_0\,(\tau_\lambda - \tau_r)}{h_{PR}}, \label{eq:f_ideal}\\[2pt]
+\intertext{Since $P_{t9}=P_{t0}$ and $P_9=P_0$, the exit Mach number equals the flight Mach number, $M_9=M_0$, and}
+\frac{T_9}{T_0} &= \frac{\tau_\lambda}{\tau_r}, \qquad
+\frac{V_9}{V_0} = \sqrt{\frac{T_9}{T_0}} = \sqrt{\frac{\tau_\lambda}{\tau_r}}, \label{eq:V9_ideal}\\[2pt]
+\frac{F}{\mdot_0} &= a_0 M_0\left(\sqrt{\frac{\tau_\lambda}{\tau_r}} - 1\right), \label{eq:F_ideal}\\[2pt]
+S &= \frac{f}{F/\mdot_0}\qquad\text{(TSFC)}, \label{eq:S}\\[2pt]
+\eta_T &= 1 - \frac{1}{\tau_r}, \qquad
+\eta_P = \frac{2}{\sqrt{\tau_\lambda/\tau_r} + 1}, \qquad
+\eta_O = \eta_T\,\eta_P. \label{eq:eta_ideal}
+\end{align}
+The ideal thermal efficiency is the Brayton efficiency for the ram pressure ratio $\pi_r$.
+
+\subsection*{Optimum Mach number (closed form, ideal cycle)}
+Writing $F/\mdot_0 = a_0\sqrt{\tfrac{2}{\gamma-1}(\tau_r-1)}\,\big(\sqrt{\tau_\lambda/\tau_r}-1\big)$ and setting $\mathrm{d}(F/\mdot_0)/\mathrm{d}\tau_r = 0$ gives
+\begin{equation}
+\tau_r^{*} = \tau_\lambda^{1/3}
+\quad\Longrightarrow\quad
+M_0^{*} = \sqrt{\frac{2}{\gamma-1}\left(\tau_\lambda^{1/3}-1\right)}.
+\label{eq:Mopt}
+\end{equation}
+This is used as an independent check: the numerical optimiser reproduces it to better than 0.1\% (\code{tests/test\_cycle.py}).
+
+%-----------------------------------------------------------------
+\section{Real (non-ideal) ramjet}
+
+\subsection{Inlet / diffuser}
+The total-pressure ratio of the diffuser is the product of a friction term and a shock-loss term:
+\begin{equation}
+\pi_d = \pi_{d,\max}\;\eta_R(M_0),
+\end{equation}
+with the MIL-E-5007D ram-recovery law
+\begin{equation}
+\eta_R =
+\begin{cases}
+1, & M_0 \le 1,\\[2pt]
+1 - 0.075\,(M_0-1)^{1.35}, & 1 < M_0 < 5,\\[2pt]
+\dfrac{800}{M_0^4 + 935}, & M_0 \ge 5.
+\end{cases}
+\label{eq:milspec}
+\end{equation}
+The diffuser is adiabatic, so $T_{t2} = T_{t0}$.
+
+\subsection{Burner}
+Energy balance with combustion efficiency $\eta_b$ and different cold/hot specific heats:
+\begin{align}
+\tau_\lambda &= \frac{c_{pt}\,T_{t4}}{c_{pc}\,T_0}, \label{eq:taul_real}\\[2pt]
+f &= \frac{\tau_\lambda - \tau_r}{\dfrac{\eta_b\, h_{PR}}{c_{pc}\, T_0} - \tau_\lambda}. \label{eq:f_real}
+\end{align}
+A point is physically possible only if $\tau_\lambda > \tau_r$, i.e.\ the ram temperature $T_{t0}$ is below $T_{t4}$; otherwise the code marks it invalid.
+
+\subsection{Nozzle}
+\begin{align}
+\frac{P_{t9}}{P_9} &= \frac{P_0}{P_9}\;\pi_r\,\pi_d\,\pi_b\,\pi_n, \label{eq:Pt9}\\[2pt]
+M_9 &= \sqrt{\frac{2}{\gamma_t-1}\left[\left(\frac{P_{t9}}{P_9}\right)^{(\gamma_t-1)/\gamma_t}-1\right]}, \label{eq:M9}\\[2pt]
+\frac{T_9}{T_0} &= \frac{T_{t4}/T_0}{\left(P_{t9}/P_9\right)^{(\gamma_t-1)/\gamma_t}}, \label{eq:T9}\\[2pt]
+\frac{V_9}{a_0} &= M_9\sqrt{\frac{\gamma_t R_t\, T_9}{\gamma_c R_c\, T_0}}. \label{eq:V9}
+\end{align}
+The nozzle is adiabatic, so $T_{t9}=T_{t4}$.
+
+\subsection{Specific thrust and TSFC}
+Momentum balance per unit air mass flow, including the fuel mass ($\mdot_9 = (1+f)\mdot_0$) and the pressure thrust:
+\begin{equation}
+\frac{F}{\mdot_0} = a_0\left[(1+f)\frac{V_9}{a_0} - M_0
++ (1+f)\,\frac{R_t}{R_c}\,\frac{T_9/T_0}{V_9/a_0}\;\frac{1-P_0/P_9}{\gamma_c}\right],
+\label{eq:F_real}
+\end{equation}
+\begin{equation}
+S = \frac{f}{F/\mdot_0}.
+\end{equation}
+TSFC is reported in mg/(N\,s), i.e.\ $10^6 S$ with $S$ in kg/(N\,s). For the EngineSim comparison,
+\[
+S\ [\text{lbm/(lbf\,h)}] = 35\,304 \times S\ [\text{kg/(N\,s)}].
+\]
+
+\subsection{Efficiencies}
+Per unit air mass flow, the thrust power is $F V_0/\mdot_0$ and the kinetic-energy power left in the wake (relative to the air at rest) is $\tfrac12(1+f)(V_9-V_0)^2$. Their sum is the useful mechanical output of the cycle; the fuel supplies $f\,h_{PR}$.
+\begin{align}
+\eta_O &= \frac{(F/\mdot_0)\,V_0}{f\,h_{PR}}, \label{eq:etaO}\\[2pt]
+\eta_P &= \frac{(F/\mdot_0)\,V_0}{(F/\mdot_0)\,V_0 + \tfrac12(1+f)(V_9-V_0)^2}, \label{eq:etaP}\\[2pt]
+\eta_T &= \frac{\eta_O}{\eta_P} = \frac{(F/\mdot_0)\,V_0 + \tfrac12(1+f)(V_9-V_0)^2}{f\,h_{PR}}. \label{eq:etaT}
+\end{align}
+\emph{Why this form.} For $f\to 0$ and $P_9=P_0$ these reduce exactly to the textbook expressions
+\[
+\eta_T = \frac{(1+f)V_9^2 - V_0^2}{2 f h_{PR}}, \qquad \eta_P = \frac{2 (F/\mdot_0) V_0}{(1+f)V_9^2 - V_0^2}.
+\]
+The textbook $\eta_P$ can exceed 1 near zero thrust because it treats the fuel as entering at rest; eq.~\eqref{eq:etaP} always satisfies $0<\eta_P\le 1$, and $\eta_O = \eta_T\eta_P$ holds exactly.
+
+\subsection{Station total properties (tables and $T$--$s$ diagram)}
+\begin{align}
+T_{t0} &= T_{t2} = \tau_r T_0, & P_{t0} &= \pi_r P_0, & P_{t2} &= \pi_d P_{t0},\\
+P_{t4} &= \pi_b P_{t2}, & P_{t9} &= \pi_n P_{t4}, & P_9 &= P_0 \big/ (P_0/P_9).
+\end{align}
+
+%-----------------------------------------------------------------
+\section{Engine sizing (thrust, air and fuel flow)}
+\begin{equation}
+\mdot_0 = \rho_0\, V_0\, A_0, \qquad
+F = \frac{F}{\mdot_0}\,\mdot_0, \qquad
+\mdot_f = f\,\mdot_0.
+\end{equation}
+Only these quantities depend on the capture area $A_0$; all specific quantities (and all task outputs) are independent of engine size.
+
+%-----------------------------------------------------------------
+\section{Entropy for the $T$--$s$ diagram}
+Entropy of each state relative to the free stream (perfect gas):
+\begin{equation}
+s - s_0 = c_p \ln\frac{T}{T_0} - R \ln\frac{P}{P_0},
+\end{equation}
+with cold-gas properties at states 0 and 2, hot-gas properties at states 4 and 9 and along the exhaust cooling line at $P_0$, and properties blended linearly in temperature through the burner (pressure assumed to fall linearly from $P_{t2}$ to $P_{t4}$), so the open cycle closes on state 0.
+
+%-----------------------------------------------------------------
+\section{Numerical methods}
+
+\textbf{Parametric sweep.} $M_0$ from 0.5 to 6.0 (221 points) at altitudes 0, 5, 10, 15, 20, 25, 30 km, for both cycles.
+
+\textbf{Optimum $M_0$} at each altitude, for $\max F/\mdot_0$, $\min S$ and $\max\eta_O$: evaluate the objective on a 400-point grid in $0.5\le M_0\le 8$, bracket the best grid point with its neighbours, then refine with a bounded Brent search (\code{scipy.optimize.minimize\_scalar}, tolerance $10^{-5}$). Invalid points (no heat addition possible or $F\le 0$) are given a penalty value.
+
+\textbf{Sensitivity.} At the design point, one parameter at a time is set to a low and a high value with all others at baseline:
+$\pi_{d,\max}\in[0.90, 1.00]$, $\pi_b\in[0.90, 1.00]$, $\eta_b\in[0.90, 1.00]$, $\pi_n\in[0.92, 1.00]$, $T_{t4}\in[1800, 2200]$ K, $\gamma_t\in[1.28, 1.33]$ (with $R_t$ held fixed, so $c_{pt}=\gamma_t R_t/(\gamma_t-1)$), $P_0/P_9\in[0.8, 1.2]$. The change in $F/\mdot_0$ and $S$ is reported as a percentage of the baseline value.
+
+\textbf{Loss cascade.} Starting from the ideal cycle, the non-idealities are switched on one at a time: real gas properties and fuel mass; MIL-E-5007D shock loss; $\pi_{d,\max}$; $\pi_b$; $\eta_b$; $\pi_n$.
+
+%-----------------------------------------------------------------
+\section{Worked example: design point}
+Bomarc cruise: $M_0 = 2.8$, $z = 18.3$ km, $T_{t4}=2000$ K.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Step & Real cycle & Ideal cycle \\
+\midrule
+ISA & $T_0 = 216.65$ K, $P_0 = 7.218$ kPa, $\rho_0 = 0.116$ kg/m$^3$ & same \\
+\eqref{eq:V0} & $a_0 = 294.97$ m/s, $V_0 = 825.9$ m/s & same \\
+\eqref{eq:taur}, \eqref{eq:pir} & $\tau_r = 2.568$, $\pi_r = 27.14$ & same \\
+\eqref{eq:milspec} & $\eta_R = 0.8342$, $\pi_d = 0.7925$ & $\pi_d = 1$ \\
+$\tau_\lambda$ & $11.392$ \eqref{eq:taul_real} & $9.231$ \eqref{eq:taul_ideal} \\
+$f$ & $0.04971$ \eqref{eq:f_real} & $0.03386$ \eqref{eq:f_ideal} \\
+\eqref{eq:Pt9} & $P_{t9}/P_9 = 19.61$ & $27.14$ \\
+\eqref{eq:M9}--\eqref{eq:V9} & $M_9 = 2.566$, $T_9/T_0 = 4.645$, $V_9 = 1569$ m/s & $M_9 = 2.8$, $V_9/V_0 = 1.90$ \\
+$F/\mdot_0$ & $821.3$ N\,s/kg \eqref{eq:F_real} & $740.0$ N\,s/kg \eqref{eq:F_ideal} \\
+$S$ & $60.53$ mg/(N\,s) & $45.76$ mg/(N\,s) \\
+$\eta_T,\ \eta_P,\ \eta_O$ & $0.455,\ 0.701,\ 0.319$ & $0.611,\ 0.691,\ 0.422$ \\
+Optimum $M_0$ (max $F/\mdot_0$) & $2.58$ (numerical) & $2.34$ \eqref{eq:Mopt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Check of the real efficiencies: thrust power $= 821.3\times 825.9 = 678.3$ kW per kg/s of air; wake loss $=\tfrac12(1.0497)(1569.2-825.9)^2 = 289.9$ kW per kg/s; fuel power $= 0.04971\times 42.8 = 2128$ kW per kg/s. Hence $\eta_O = 678.3/2128 = 0.319$, $\eta_P = 678.3/968.2 = 0.701$, $\eta_T = 968.2/2128 = 0.455$.
+
+%-----------------------------------------------------------------
+\section*{References}
+\small
+\begin{enumerate}
+\item J.\,D. Mattingly, \emph{Elements of Propulsion: Gas Turbines and Rockets}, AIAA Education Series, 2006, \S5.3 (ideal ramjet) and \S7.3 (real ramjet).
+\item MIL-E-5007D, \emph{Engines, Aircraft, Turbojet and Turbofan, General Specification for}, US DoD, 1973 (inlet ram-recovery standard).
+\item \emph{U.S. Standard Atmosphere, 1976}, NOAA/NASA/USAF, NOAA-S/T 76-1562.
+\item NASA Glenn Research Center, EngineSimU, Beginner's Guide to Aeronautics.
+\end{enumerate}
+
+\end{document}
