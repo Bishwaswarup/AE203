@@ -1,0 +1,22 @@
+flowchart TD
+    A([Start]) --> B[/"Inputs: J79-GE-17 data<br/>πc, Tt4, ṁ, Qv, γ & cp (air, gas, AB gas)<br/>ηd, ηc, ηb, πb, ηm, ηt, ηab, πab, ηn"/]
+    B --> C[/"Sweep: Tt7 = 1300 … 2200 K<br/>altitude = 0 … 17 km, M0 = 0.9"/]
+    C --> D["ISA at altitude → T0, P0<br/>a0 = √(γRT0), V0 = M0·a0"]
+    D --> E["Intake 0→2<br/>T02 = T0(1 + (γ−1)/2·M0²)<br/>P02 = P0[1 + ηd(γ−1)/2·M0²]^(γ/(γ−1)) · ηR(M0)"]
+    E --> F["Compressor 2→3<br/>T03 = T02[1 + (πc^((γ−1)/γ) − 1)/ηc],  P03 = πc·P02"]
+    F --> G["Combustor 3→4<br/>fb = (cpg·T04 − cpa·T03)/(ηb·Qv − cpg·T04),  P04 = πb·P03"]
+    G --> H["Turbine 4→5 (work balance)<br/>T05 = T04 − cpa(T03 − T02)/[ηm(1+fb)cpg]<br/>P05 = P04[1 − (1 − T05/T04)/ηt]^(γg/(γg−1))"]
+    H --> I{"Afterburner lit?"}
+    I -- Yes --> J["5→7: fab = (1+fb)(cpab·T07 − cpg·T05)/(ηab·Qv − cpab·T07)<br/>P07 = πab·P05, nozzle gas = AB gas"]
+    I -- No --> K["5→7: fab = 0, T07 = T05<br/>P07 = πab,dry·P05, nozzle gas = combustion gas"]
+    J --> L["Nozzle 7→9 (P9 = P0)<br/>V9 = √{2cp·ηn·T07[1 − (P0/P07)^((γ−1)/γ)]}"]
+    K --> L
+    L --> M["F/ṁa = (1 + fb + fab)V9 − V0<br/>TSFC = (fb + fab)/(F/ṁa)<br/>ηth, ηp, ηo = ηth·ηp"]
+    M --> N["Thrust: ṁa from constant corrected flow<br/>F = (F/ṁa)·ṁa"]
+    N --> O{"More Tt7 / altitude?"}
+    O -- Yes --> D
+    O -- No --> P["Ideal cycle (all η = 1, π = 1, one gas)<br/>for comparison"]
+    P --> Q["Validation vs published SLS data<br/>(calibrate Tt7 to 79.3 kN)"]
+    Q --> R["Sensitivity: ±ηd, ηc, ηb, πb, ηm, ηt, ηab, πab, ηn, Tt4, πc"]
+    R --> S[/"Outputs: CSV tables, figures,<br/>T–s diagram, EngineSim comparison"/]
+    S --> T([End])

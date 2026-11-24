@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\definecolor{accent}{HTML}{1C5CAB}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small AE203 \textbullet{} Group 8 \textbullet{} J79 afterburning turbojet}
+\rhead{\small Equations used in the code}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\mdot}{\dot m}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Turbojet with Afterburner --- Equations Used}\\[0.4em]
+{\large AE203 Assignment 2026, Group 8 \quad Reference engine: General Electric J79-GE-17}\\[0.3em]
+{\small Code: \code{j79\_afterburner/j79/atmosphere.py}, \code{j79/cycle.py} \quad Variables: $T_{07}$ and altitude}
+\end{center}
+
+\vspace{0.3em}
+The real cycle uses the group's hand-derived component equations (intake, compressor, combustor, turbine, afterburner, nozzle), completed with the relations needed to chain the stations and compute the outputs. The ideal cycle follows Mattingly, \emph{Elements of Propulsion}, \S5.6. Every equation is implemented exactly as written.
+
+%-----------------------------------------------------------------
+\section{Stations, notation and inputs}
+
+\textbf{Stations:} 0 free stream \quad 2 compressor face \quad 3 compressor exit \quad 4 turbine inlet \quad 5 turbine exit \quad 7 afterburner exit \quad 9 nozzle exit.
+A second subscript 0 denotes a total (stagnation) property, e.g.\ $T_{03}$, $P_{05}$; $T_0$, $P_0$ are the static free-stream values (written $T_\infty$, $P_\infty$ in the hand notes). Subscripts $a$, $g$, $ab$ denote air, main-combustor gas and afterburner gas.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Value used \\
+\midrule
+$\pi_c$ & compressor pressure ratio & 13.5 (published) \\
+$T_{04}$ & turbine inlet temperature & 1210 K (published) \\
+$\mdot_{a,\mathrm{SLS}}$ & air mass flow, sea-level static & 77.1 kg/s (published) \\
+$Q_v$ & fuel lower heating value (JP-4/JP-5) & 43\,000 kJ/kg \\
+$T_{07}$ & afterburner exit temperature & 1300--2200 K; design 1830 K \\
+$\gamma_a,\ c_{pa}$ & air & 1.40, 1005 J/(kg\,K) \\
+$\gamma_g,\ c_{pg}$ & combustion gas (turbine, dry nozzle) & 1.333, 1148 J/(kg\,K) \\
+$\gamma_{ab},\ c_{p,ab}$ & afterburner gas & 1.30, 1240 J/(kg\,K) \\
+$\eta_d$ & intake isentropic efficiency & 0.95 \\
+$\eta_c,\ \eta_t,\ \eta_m$ & compressor, turbine, mechanical efficiency & 0.85, 0.90, 0.99 \\
+$\eta_b,\ \pi_b$ & main combustor efficiency, pressure ratio & 0.98, 0.95 \\
+$\eta_{ab},\ \pi_{ab}$ & afterburner efficiency, pressure ratio & 0.90, 0.95 / 0.98 \\
+$\eta_n$ & nozzle efficiency ($P_9=P_0$) & 0.95 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Gas constants: $R = \dfrac{\gamma-1}{\gamma}\,c_p$ for each gas. Component efficiencies are assumed typical values for a 1950s--60s turbojet (Mattingly table 6.2, level 2).
+
+%-----------------------------------------------------------------
+\section{Atmosphere (ISA)}
+Geopotential altitude $h = r_E z/(r_E+z)$ with $r_E = 6\,356\,766$ m. In each layer (base $h_b$, $T_b$, $p_b$, lapse rate $\lambda$):
+\begin{equation}
+T_0 = T_b + \lambda(h-h_b),\qquad
+P_0 = p_b\Big(\tfrac{T_0}{T_b}\Big)^{-g_0/(\lambda R)}\ (\lambda\ne0),\qquad
+P_0 = p_b\,e^{-g_0(h-h_b)/(R T_b)}\ (\lambda=0).
+\end{equation}
+Layers used: 0--11 km ($-6.5$ K/km), 11--20 km (isothermal 216.65 K), 20--32 km ($+1.0$ K/km). Flight speed:
+\begin{equation}
+a_0 = \sqrt{\gamma_a R_a T_0}, \qquad V_0 = M_0\, a_0.
+\label{eq:V0}
+\end{equation}
+
+%-----------------------------------------------------------------
+\section{Real cycle}
+
+\subsection{Intake / diffuser (0 $\to$ 2)}
+\begin{equation}
+\frac{T_{02}}{T_0} = 1 + \frac{\gamma_a-1}{2}M_0^2,
+\qquad
+\eta_d = \frac{\left(P_{02}/P_0\right)^{(\gamma_a-1)/\gamma_a} - 1}{\frac{\gamma_a-1}{2}M_0^2}
+\label{eq:intake}
+\end{equation}
+\begin{equation}
+\Rightarrow\quad P_{02} = P_0\left[1 + \eta_d\,\frac{\gamma_a-1}{2}M_0^2\right]^{\gamma_a/(\gamma_a-1)} \eta_R(M_0),
+\label{eq:P02}
+\end{equation}
+where $P_0$ is the \emph{static} free-stream pressure. Above $M_0=1$ the MIL-E-5007D shock-loss factor is added:
+$\eta_R = 1$ for $M_0\le1$, \ $\eta_R = 1 - 0.075(M_0-1)^{1.35}$ for $1<M_0<5$.
+
+\subsection{Compressor (2 $\to$ 3)}
+\begin{equation}
+\pi_c = \frac{P_{03}}{P_{02}},\qquad
+\eta_c = \frac{\pi_c^{(\gamma_a-1)/\gamma_a} - 1}{T_{03}/T_{02} - 1}
+\quad\Rightarrow\quad
+T_{03} = T_{02}\left[1 + \frac{\pi_c^{(\gamma_a-1)/\gamma_a}-1}{\eta_c}\right].
+\label{eq:comp}
+\end{equation}
+
+\subsection{Main combustor (3 $\to$ 4)}
+Energy balance $\mdot_a c_{pa}T_{03} + \mdot_f\,\eta_b Q_v = (\mdot_a+\mdot_f)\,c_{pg}T_{04}$:
+\begin{equation}
+f_b = \frac{\mdot_f}{\mdot_a} = \frac{c_{pg}T_{04} - c_{pa}T_{03}}{\eta_b Q_v - c_{pg}T_{04}},
+\qquad
+\pi_b = \frac{P_{04}}{P_{03}} \le 1.
+\label{eq:fb}
+\end{equation}
+
+\subsection{Turbine (4 $\to$ 5)}
+The turbine drives the compressor through the shaft with mechanical efficiency $\eta_m$; turbine mass flow $\mdot_4 = \mdot_a(1+f_b)$.
+\begin{equation}
+\eta_m = \frac{\dot W_c}{\dot W_T} = \frac{\mdot_a c_{pa}(T_{03}-T_{02})}{\mdot_a(1+f_b)\,c_{pg}(T_{04}-T_{05})}
+\quad\Rightarrow\quad
+T_{05} = T_{04} - \frac{c_{pa}(T_{03}-T_{02})}{\eta_m(1+f_b)\,c_{pg}}.
+\label{eq:T05}
+\end{equation}
+\begin{equation}
+\eta_t = \frac{T_{04}-T_{05}}{T_{04}-T_{05s}} = \frac{1 - T_{05}/T_{04}}{1 - (1/\pi_t)^{(\gamma_g-1)/\gamma_g}},
+\quad \pi_t = \frac{P_{04}}{P_{05}}
+\quad\Rightarrow\quad
+P_{05} = P_{04}\left[1 - \frac{1 - T_{05}/T_{04}}{\eta_t}\right]^{\gamma_g/(\gamma_g-1)}.
+\label{eq:P05}
+\end{equation}
+
+\subsection{Afterburner (5 $\to$ 7)}
+Energy balance $(\mdot_a+\mdot_{f})c_{pg}T_{05} + \mdot_{f,ab}\,\eta_{ab}Q_v = (\mdot_a+\mdot_f+\mdot_{f,ab})\,c_{p,ab}T_{07}$, divided by $\mdot_a$:
+\begin{equation}
+f_{ab} = \frac{\mdot_{f,ab}}{\mdot_a} = (1+f_b)\,\frac{c_{p,ab}T_{07} - c_{pg}T_{05}}{\eta_{ab}Q_v - c_{p,ab}T_{07}},
+\qquad
+\pi_{ab} = \frac{P_{07}}{P_{05}}\le 1,
+\label{eq:fab}
+\end{equation}
+\begin{equation}
+f_{\mathrm{total}} = f_b + f_{ab}, \qquad \mdot_7 = \mdot_a\,(1+f_b+f_{ab}).
+\end{equation}
+Afterburner \emph{off}: $f_{ab}=0$, $T_{07}=T_{05}$, $P_{07}=\pi_{ab,\mathrm{dry}}P_{05}$, and the nozzle uses $\gamma_g$, $c_{pg}$.
+
+\subsection{Nozzle (7 $\to$ 9), fully expanded ($P_9 = P_0$)}
+\begin{equation}
+\eta_n = \frac{1 - T_9/T_{07}}{1 - (P_0/P_{07})^{(\gamma_n-1)/\gamma_n}},
+\qquad
+V_9 = \sqrt{2\,c_{pn}\,(T_{07}-T_9)} = \sqrt{2\,c_{pn}\,\eta_n\,T_{07}\left[1 - \left(\frac{P_0}{P_{07}}\right)^{(\gamma_n-1)/\gamma_n}\right]},
+\label{eq:V9}
+\end{equation}
+with $(\gamma_n, c_{pn}) = (\gamma_{ab}, c_{p,ab})$ when the afterburner is lit and $(\gamma_g, c_{pg})$ when it is off. The J79's variable convergent--divergent nozzle justifies $P_9=P_0$; the exit Mach number is $M_9 = V_9/\sqrt{\gamma_n R_n T_9}$.
+
+\subsection{Performance}
+\begin{align}
+\frac{F}{\mdot_a} &= (1+f_b+f_{ab})\,V_9 - V_0 \qquad [\,+ A_9(P_9-P_0)/\mdot_a = 0\,], \label{eq:F}\\
+\mathrm{TSFC} &= \frac{\mdot_f+\mdot_{f,ab}}{F} = \frac{f_b+f_{ab}}{F/\mdot_a}, \label{eq:tsfc}\\
+\eta_{th} &= \frac{(1+f)V_9^2 - V_0^2}{2\,f\,Q_v}, \qquad
+\eta_p = \frac{2\,(F/\mdot_a)\,V_0}{(1+f)V_9^2 - V_0^2}, \qquad
+\eta_o = \eta_{th}\,\eta_p = \frac{(F/\mdot_a)\,V_0}{f\,Q_v}, \label{eq:eta}
+\end{align}
+with $f = f_b + f_{ab}$. At $M_0=0$, $\eta_p = \eta_o = 0$ by definition.
+
+\subsection{Engine thrust at altitude}
+On-design analysis keeps $\pi_c$, $T_{04}$ fixed. The air mass flow is scaled from the sea-level value at constant corrected flow:
+\begin{equation}
+\mdot_a = \mdot_{a,\mathrm{SLS}}\,\frac{P_{02}/101\,325}{\sqrt{T_{02}/288.15}}, \qquad F = \frac{F}{\mdot_a}\,\mdot_a, \qquad \mdot_{f,\mathrm{total}} = f\,\mdot_a.
+\end{equation}
+
+%-----------------------------------------------------------------
+\section{Ideal cycle (Mattingly \S5.6)}
+All component efficiencies and pressure ratios equal 1, one perfect gas ($\gamma_a$, $c_{pa}$), $f\ll1$:
+\begin{align}
+\tau_r &= 1+\tfrac{\gamma-1}{2}M_0^2,\quad \pi_r = \tau_r^{\gamma/(\gamma-1)},\quad
+\tau_c = \pi_c^{(\gamma-1)/\gamma},\quad \tau_\lambda = \frac{T_{04}}{T_0},\\
+\tau_t &= 1 - \frac{\tau_r(\tau_c-1)}{\tau_\lambda},\quad \pi_t = \tau_t^{\gamma/(\gamma-1)},\quad
+\frac{P_{07}}{P_0} = \pi_r\,\pi_c\,\pi_t,\\
+T_9 &= \frac{T_{07}}{(P_{07}/P_0)^{(\gamma-1)/\gamma}},\qquad V_9 = \sqrt{2c_p(T_{07}-T_9)},\qquad \frac{F}{\mdot_a} = V_9 - V_0,\\
+f_b &= \frac{c_p(T_{04}-T_{03})}{Q_v},\qquad f_{ab} = \frac{c_p(T_{07}-T_{05})}{Q_v},\qquad
+f_b+f_{ab} = \frac{c_p(T_{07}-T_{02})}{Q_v},\\
+\eta_{th} &= \frac{V_9^2-V_0^2}{2fQ_v},\qquad \eta_p = \frac{2V_0}{V_9+V_0},\qquad \eta_o = \eta_{th}\eta_p.
+\end{align}
+Dry ideal check: $\eta_{th} = 1 - 1/(\tau_r\tau_c)$ (Brayton), verified in \code{tests/test\_cycle.py}.
+
+%-----------------------------------------------------------------
+\section{Numerical procedure}
+\textbf{Parametric study:} $T_{07}$ from 1300 to 2200 K (91 points) at altitudes 0, 3, 6, 9, 11, 14, 17 km, $M_0 = 0.9$, ideal and real; afterburner-off point added for reference.
+\textbf{Calibration:} bisection on $T_{07}$ so that the real cycle gives the published sea-level static maximum thrust (79.3 kN); result $T_{07}=1831$ K.
+\textbf{Sensitivity:} one parameter at a time to a low and high value at the design point ($M_0=0.9$, 11 km, $T_{07}=1830$ K).
+\textbf{Loss cascade:} starting from the ideal cycle, losses are switched on one at a time.
+\textbf{$T$--$s$ diagram:} $s-s_0 = c_p\ln(T/T_0) - R\ln(P/P_0)$, with gas properties of each station and linear blending through the burners.
+
+%-----------------------------------------------------------------
+\section{Worked example: design point}
+$M_0 = 0.9$, $z = 11$ km, afterburner lit, $T_{07}=1830$ K.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Step & Real cycle & Ideal cycle \\
+\midrule
+ISA, \eqref{eq:V0} & $T_0=216.8$ K, $P_0=22.70$ kPa, $V_0=265.7$ m/s & same \\
+\eqref{eq:intake}, \eqref{eq:P02} & $T_{02}=251.9$ K, $P_{02}=37.46$ kPa & $P_{02}=38.39$ kPa \\
+\eqref{eq:comp} & $T_{03}=578.9$ K, $P_{03}=505.8$ kPa & $T_{03}=529.9$ K, $P_{03}=518.3$ kPa \\
+\eqref{eq:fb} & $f_b = 0.01981$, $P_{04}=480.5$ kPa & $f_b = 0.0159$ \\
+\eqref{eq:T05}, \eqref{eq:P05} & $T_{05}=926.4$ K, $P_{05}=143.8$ kPa & $T_{05}=932.0$ K, $P_{05}=207.9$ kPa \\
+\eqref{eq:fab} & $f_{ab}=0.03375$, $P_{07}=136.6$ kPa & $f_{ab}=0.02099$ \\
+\eqref{eq:V9} & $T_9 = 1240$ K, $V_9 = 1209$ m/s, $M_9=1.78$ & $T_9=972$ K, $V_9=1313$ m/s \\
+\eqref{eq:F} & $F/\mdot_a = 1008$ N\,s/kg & $1048$ N\,s/kg \\
+\eqref{eq:tsfc} & TSFC $=53.1$ mg/(N\,s) $=1.875$ lb/(lbf\,h) & $35.2$ mg/(N\,s) \\
+\eqref{eq:eta} & $\eta_{th}=0.319$, $\eta_p=0.365$, $\eta_o=0.116$ & $0.522,\ 0.337,\ 0.176$ \\
+Thrust & $\mdot_a = 30.5$ kg/s, $F = 30.7$ kN & $F=32.7$ kN \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Validation at sea-level static} (published J79-GE-17 in brackets): dry thrust 53.7 kN (52.9), dry TSFC 0.899 (0.85) lb/(lbf\,h); afterburner thrust 79.3 kN (79.3, calibrated), afterburner TSFC 1.81 (1.965) lb/(lbf\,h).
+
+\section*{References}
+\small
+\begin{enumerate}
+\item J.\,D. Mattingly, \emph{Elements of Propulsion: Gas Turbines and Rockets}, AIAA, 2006, \S5.6, \S7, table 6.2.
+\item J.\,D. Mattingly, W.\,H. Heiser, D.\,T. Pratt, \emph{Aircraft Engine Design}, 2nd ed., AIAA, 2002, appendix C (J79-GE-17 data).
+\item MIL-E-5007D (inlet ram recovery). \quad \emph{U.S. Standard Atmosphere, 1976}.
+\item NASA Glenn Research Center, EngineSimU.
+\end{enumerate}
+\end{document}
