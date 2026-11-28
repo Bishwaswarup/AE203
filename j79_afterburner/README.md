@@ -14,7 +14,12 @@ cd j79_afterburner
 python -m pytest -q                    # 8 checks
 python scripts/run_analysis.py         # every table and figure
 python scripts/enginesim_compare.py make   # EngineSim case sheet
+node visualization/j79-stand/build.mjs     # interactive figure (needs Node.js 20+)
 ```
+
+![J79 on a thrust stand](visualization/j79-stand/j79-stand.gif)
+
+Open `visualization/j79-stand/j79-stand.html` (or `-light.html`) in a browser. Move the pointer across to set the afterburner exit temperature (far left = afterburner off) and up for altitude; the arrow keys do the same. The variable exhaust nozzle opens as Tt7 rises, following the choked-throat area A8 ∝ ṁ√Tt7 / Pt7, and the dial reads specific thrust. All numbers come from `model.mjs`, a line-for-line JavaScript port of `j79/cycle.py`.
 
 ## Folder map
 
@@ -29,6 +34,7 @@ python scripts/enginesim_compare.py make   # EngineSim case sheet
 | `docs/equations.pdf` (+ `.tex`) | Every equation, numbered, with a worked example | b |
 | `docs/flowchart.png` (+ `.mmd`) | Algorithm flowchart | b |
 | `validation/enginesim_cases.csv` | 14 cases to type into EngineSim | validation |
+| `visualization/j79-stand/` | Interactive isometric J79 figure (Anatomy kit) + GIF of its tour | a |
 
 ## Engine data (J79-GE-17)
 
