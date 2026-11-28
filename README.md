@@ -1,29 +1,39 @@
-# AE203 Assignment 2026 — Group 8
+# AE203: Propulsion, put to the test
 
-Raviteja · Adla Narmadh Reddy · Bishwaswarup Nayak · Yug Nischay · Ishan Rahul Shukla
+**Two classic engines. Real cycle models. Performance across the flight envelope.**
 
-Engine cycle analysis codes for the AE203 assignment, written in Python and checked against published engine data and NASA EngineSimU.
+Group 8's AE203 project uses Python to investigate how flight conditions and engine design shape thrust, fuel use, and efficiency—from a Mach 2.8 ramjet to an afterburning turbojet.
 
-| Folder | Engine | Task | Status |
-|---|---|---|---|
-| [`j79_afterburner/`](j79_afterburner/) | **General Electric J79-GE-17**, afterburning turbojet | Task 3: Tt7 and altitude | **Main project**: code, results, equations, flowchart done; EngineSim runs and report to do |
-| [`ramjet_rj43/`](ramjet_rj43/) | Marquardt RJ43 ramjet | Task 8: M0 and altitude | Earlier work, complete |
+| Engine | Study | The question |
+|---|---|---|
+| **General Electric J79-GE-17** afterburning turbojet | Task 3 · afterburner exit temperature and altitude | What does extra afterburner heat buy in thrust—and what does it cost in fuel? |
+| **Marquardt RJ43-MA-11** ramjet | Task 8 · Mach number and altitude | Where does a ramjet perform best, and how do real-cycle losses shift that optimum? |
 
-## Setup (macOS / Linux)
+## Explore the projects
+
+- [J79 afterburning turbojet](j79_afterburner/) — ideal and real cycles, published-data checks, altitude and temperature sweeps, sensitivity analysis, and report-ready figures.
+- [RJ43 ramjet](ramjet_rj43/) — ideal and real cycles, Mach/altitude sweeps, optimum-Mach analysis, sensitivity studies, and an interactive engine visualization.
+- [Open the RJ43 visualization](ramjet_rj43/visualization/ramjet-stand/ramjet-stand-light.html)
+
+Each project folder has its own README with the model, assumptions, results, sources, and next steps.
+
+## Get started
+
+Requires Python 3.9 or newer. From a terminal:
 
 ```bash
-git clone <this repo> ae203 && cd ae203
-bash setup.sh                 # creates .venv, installs requirements, runs all tests and analyses
+git clone https://github.com/Bishwaswarup/AE203.git
+cd AE203
+bash setup.sh
 source .venv/bin/activate
 ```
 
-Each folder has its own README with the method, results, assumptions and sources.
+The setup script installs dependencies, runs both test suites, regenerates the analysis results and EngineSim case sheets, and builds the RJ43 visualization when Node.js is available.
 
-## Method
+## How the models work
 
-The codes follow J. D. Mattingly, *Elements of Propulsion: Gas Turbines and Rockets* (AIAA, 2006):
-- an ideal cycle;
-- a real cycle with component efficiencies, pressure losses and separate gas properties;
-- the US Standard Atmosphere 1976.
+Both studies compare ideal and real engine cycles using atmospheric properties, component efficiencies, and pressure losses. Parametric sweeps explore engine performance across flight conditions; tests check core calculations against physical limits and reference values.
 
-The equations are listed in each folder's `docs/equations.pdf`.
+The cycle analysis follows J. D. Mattingly's *Elements of Propulsion: Gas Turbines and Rockets* and the US Standard Atmosphere 1976. Equations, flowcharts, validation notes, generated tables, and figures are documented in the project folders.
+
+**Group 8:** Raviteja · Adla Narmadh Reddy · Bishwaswarup Nayak · Yug Nischay · Ishan Rahul Shukla
