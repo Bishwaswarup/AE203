@@ -20,7 +20,9 @@ cd ramjet_rj43
 python scripts/run_analysis.py
 ```
 
-Open `visualization/ramjet-stand/ramjet-stand.html` (or `-light.html`) in a browser for the interactive figure.
+Open `visualization/ramjet-stand/ramjet-stand.html` (or `-light.html`) in a browser for the interactive figure. `visualization/ramjet-stand/ramjet-stand.gif` is a recording of its idle tour, made with `node visualization/record_gif.mjs <page.html> <out.gif>` (needs Playwright and ffmpeg).
+
+![RJ43 ramjet on a thrust stand](visualization/ramjet-stand/ramjet-stand.gif)
 
 ## 2. What is in the folder
 
@@ -35,7 +37,8 @@ Open `visualization/ramjet-stand/ramjet-stand.html` (or `-light.html`) in a brow
 | `tests/test_cycle.py` | 7 sanity checks (ISA values, closed‑form optimum, lossless limit, …) | b |
 | `docs/flowchart.mmd` / `.png` | Algorithm flowchart | b |
 | `visualization/ramjet-stand/` | Isometric interactive RJ43 figure built with the **Anatomy** kit; live readout uses a JS port of the same model | a |
-| `visualization/anatomy/` | Vendored copy of github.com/wheresryan22/anatomy (MIT) | — |
+| `visualization/anatomy/` | Vendored copy of github.com/wheresryan22/anatomy (MIT), also used by the J79 figure | — |
+| `visualization/record_gif.mjs` | Films a figure's idle tour and converts it to a GIF | — |
 | `validation/enginesim_cases.csv` | 11 cases to type into EngineSim, with our predictions | validation |
 
 ## 3. Results already produced (design point M0 = 2.8, h = 18.3 km, Tt4 = 2000 K)

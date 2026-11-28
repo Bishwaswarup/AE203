@@ -21,8 +21,10 @@ for proj in j79_afterburner ramjet_rj43; do
 done
 
 if command -v node >/dev/null 2>&1; then
-  echo "==> ramjet visualisation"
+  echo "==> visualisations"
   node ramjet_rj43/visualization/ramjet-stand/build.mjs
   node ramjet_rj43/visualization/ramjet-stand/build.mjs --light
+  node j79_afterburner/visualization/j79-stand/build.mjs
+  node j79_afterburner/visualization/j79-stand/build.mjs --light
 fi
 echo; echo "Done. Activate with:  source .venv/bin/activate"
