@@ -1,6 +1,6 @@
 # J79-GE-17 afterburning turbojet — cycle analysis
 
-**AE203 Assignment 2026 · Group 8:** Raviteja, Adla Narmadh Reddy, Bishwaswarup Nayak, Yug Nischay, Ishan Rahul Shukla
+**AE203 Assignment 2026 · Group 8:** Raviteja, Adla Narmadh Reddy, Bishwaswarup Nayak, Yug Nischay, Ishaan Rahul Shukla
 **Task 3:** turbojet with afterburner. Variables: **afterburner exit temperature Tt7 and altitude**. Outputs: specific thrust, TSFC, and thermal, propulsive and overall efficiency.
 **Reference engine:** General Electric **J79-GE-17** (F-4E Phantom II).
 

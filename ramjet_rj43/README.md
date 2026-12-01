@@ -1,6 +1,6 @@
 # AE203 Assignment 2026 — Group 8: Ramjet cycle analysis
 
-**Group 8:** Raviteja, Adla Narmadh Reddy, Bishwaswarup Nayak, Yug Nischay, Ishan Rahul Shukla
+**Group 8:** Raviteja, Adla Narmadh Reddy, Bishwaswarup Nayak, Yug Nischay, Ishaan Rahul Shukla
 **Task 8:** Ramjet. Variables: **M0 and altitude**. Outputs: specific thrust, TSFC, thermal / propulsive / overall efficiency, **optimum M0**.
 **Chosen engine:** Marquardt **RJ43-MA-11** ramjet (sustainer engine of the Boeing CIM-10 Bomarc).
 
@@ -93,7 +93,7 @@ Figures in `results/figures/`:
 | Raviteja | Engine research: history, specs, sketch, components (inlet spike, flameholders, nozzle) | a (3 pp) |
 | Adla Narmadh Reddy | Ideal vs real comparison, T–s diagram, loss cascade | c (2–3 pp) |
 | Yug Nischay | Parametric study + optimum M0 + sensitivity | d (3 pp) |
-| Ishan Rahul Shukla | EngineSimU runs and validation; discussion & conclusions | validation + e (3 pp) |
+| Ishaan Rahul Shukla | EngineSimU runs and validation; discussion & conclusions | validation + e (3 pp) |
 
 ## 6. Report outline (~15 pages)
 

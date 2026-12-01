@@ -44,4 +44,4 @@ Both studies compare ideal and real engine cycles using atmospheric properties, 
 
 The cycle analysis follows J. D. Mattingly's *Elements of Propulsion: Gas Turbines and Rockets* and the US Standard Atmosphere 1976. Equations, flowcharts, validation notes, generated tables, and figures are documented in the project folders.
 
-**Group 8:** Raviteja · Adla Narmadh Reddy · Bishwaswarup Nayak · Yug Nischay · Ishan Rahul Shukla
+**Group 8:** Raviteja · Adla Narmadh Reddy · Bishwaswarup Nayak · Yug Nischay · Ishaan Rahul Shukla
