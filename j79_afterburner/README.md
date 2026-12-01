@@ -92,7 +92,12 @@ The analysis is on-design: πc and Tt4 are fixed at every flight condition, and 
 - at 11 km and above, F/ṁa rises from 795 to 1154 N·s/kg and TSFC from 43 to 55 mg/(N·s);
 - overall efficiency falls from about 0.14 to 0.11.
 
-**Figures** in `results/figures/`: 01 validation · 02 T–s ideal vs real · 03 loss cascade · 04 parametric (real, ideal) · 05 ideal vs real vs Tt7 · 06 augmentation ratios · 07 contour maps · 08 sensitivity tornado · 09 effect of flight Mach (at 11 km).
+**NASA EngineSimU 1.8a** (afterburner engine, design mode, Gam(T); all 14 cases in `validation/enginesim_cases.csv`, fig 10, `results/tables/08_enginesim_comparison.csv`):
+- specific thrust agrees within 1–6 % in every case (the code is slightly higher: its nozzle is fully expanded, EngineSim's is left under-expanded);
+- the code's TSFC is 17–29 % higher, because EngineSim has no afterburner efficiency or pressure-loss input and uses temperature-dependent gas properties. With ηab = 1 and the turbine gas properties in the afterburner, the code's case-4 TSFC falls from 1.813 to 1.624, halving the gap;
+- against the published maximum-afterburner TSFC (1.965), the code is closer (−11 %) than EngineSim (about −28 % at the same Tt7).
+
+**Figures** in `results/figures/`: 01 validation · 02 T–s ideal vs real · 03 loss cascade · 04 parametric (real, ideal) · 05 ideal vs real vs Tt7 · 06 augmentation ratios · 07 contour maps · 08 sensitivity tornado · 09 effect of flight Mach (at 11 km) · 10 EngineSimU comparison.
 
 ## Points for the discussion (section e)
 
@@ -105,10 +110,10 @@ The analysis is on-design: πc and Tt4 are fixed at every flight condition, and 
 
 ## Still to do
 
-- [ ] Run NASA EngineSimU for the 14 cases in `validation/enginesim_cases.csv` (afterburner engine, design mode), fill the `es_*` columns, then run `python scripts/enginesim_compare.py plot`.
+- [x] Run NASA EngineSimU for the 14 cases in `validation/enginesim_cases.csv` and plot the comparison (fig 10).
 - [ ] Confirm with the instructor that the J79 isn't taken by another group (Group 3 also has an afterburning turbojet).
-- [ ] Engine sketch and component description for section (a).
-- [ ] Write the report (~15 pages).
+- [x] Engine sketch and component description for section (a): the report uses the USAF J79-GE-3B airflow cutaway (public domain) with station numbers.
+- [x] Write the report (~15 pages).
 
 ## Report outline
 

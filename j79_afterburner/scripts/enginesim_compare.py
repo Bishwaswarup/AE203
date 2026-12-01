@@ -8,7 +8,9 @@
     and efficiency, burner Tmax (Tt4) [deg R], burner efficiency and pressure
     ratio, turbine efficiency, afterburner Tmax (Tt7) [deg R], afterburner
     efficiency, nozzle efficiency, engine frontal area [ft^2].
-    Copy net thrust [lb], airflow [lb/s], fuel flow [lb/hr], TSFC [lb/hr/lb].
+    Copy net thrust [lb], airflow [lb/s], fuel flow [lb/hr], TSFC [lb/hr/lb],
+    Fn/air, fuel/air and V-exit. EngineSim sizes its own (smaller) engine, so
+    compare specific thrust and TSFC rather than thrust.
 3)  python scripts/enginesim_compare.py plot
     -> results/figures/10_enginesim_comparison.png + results/tables/08_enginesim_comparison.csv
 """
@@ -56,13 +58,17 @@ def make():
 
 
 def plot():
-    df = pd.read_csv(CSV).dropna(subset=["es_thrust_lbf", "es_TSFC_lbphplb"])
+    df = pd.read_csv(CSV)
+    if "es_TSFC_lbphplb" not in df or df.es_TSFC_lbphplb.isna().all():
+        print("No EngineSim values yet - fill the es_* columns in", CSV)
+        return
+    df = df.dropna(subset=["es_thrust_lbf", "es_TSFC_lbphplb"])
     if df.empty:
         print("No EngineSim values yet - fill the es_* columns in", CSV)
         return
     df["es_Fspec"] = df.es_thrust_lbf / df.es_airflow_lbps
-    for q in ("thrust_lbf", "TSFC_lbphplb"):
-        df[f"err_{q}_%"] = (df[f"our_{q}"] / df[f"es_{q}"] - 1) * 100
+    df["err_Fspec_%"] = (df.our_Fspec_lbf_s_per_lbm / df.es_Fspec - 1) * 100
+    df["err_TSFC_%"] = (df.our_TSFC_lbphplb / df.es_TSFC_lbphplb - 1) * 100
     df.to_csv(ROOT / "results" / "tables" / "08_enginesim_comparison.csv", index=False)
     ps.apply()
     fig, axs = plt.subplots(1, 2, figsize=(11, 4.2))
@@ -83,7 +89,8 @@ def plot():
     fig.suptitle("Code vs NASA EngineSimU (turbojet + afterburner)", fontweight="bold")
     fig.tight_layout()
     ps.save(fig, ROOT / "results" / "figures" / "10_enginesim_comparison.png")
-    print(df[["case", "altitude_ft", "mach", "Tt7_degR", "err_thrust_lbf_%", "err_TSFC_lbphplb_%"]].to_string(index=False))
+    print(df[["case", "altitude_ft", "mach", "Tt7_degR", "our_Fspec_lbf_s_per_lbm", "es_Fspec",
+              "err_Fspec_%", "our_TSFC_lbphplb", "es_TSFC_lbphplb", "err_TSFC_%"]].to_string(index=False))
 
 
 if __name__ == "__main__":
