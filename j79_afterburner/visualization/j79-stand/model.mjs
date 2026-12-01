@@ -16,9 +16,9 @@ export function isa(alt) {
   return { T, p };
 }
 export const J79 = {
-  pic: 13.5, mdot: 170 * 0.45359237, Tt4: 1210, Q: 43e6,
-  ga: 1.4, cpa: 1005, gg: 4 / 3, cpg: 1148, gab: 1.3, cpab: 1240,
-  etad: 0.95, etac: 0.85, etab: 0.98, pib: 0.95, etam: 0.99, etat: 0.9, etaab: 0.9, piab: 0.95, piabDry: 0.98, etan: 0.95,
+  pic: 13.5, mdot: 170 * 0.45359237, Tt4: 1210, Q: 43.1e6,
+  ga: 1.4, cpa: 1005, gg: 1.33, cpg: 1148, gab: 1.3, cpab: 1244,
+  etad: 0.95, etac: 0.85, etab: 0.98, pib: 0.96, etam: 0.99, etat: 0.89, etaab: 0.96, piab: 0.94, piabDry: 1.0, etan: 0.97,
 };
 const recovery = (M) => (M <= 1 ? 1 : M < 5 ? 1 - 0.075 * (M - 1) ** 1.35 : 800 / (M ** 4 + 935));
 

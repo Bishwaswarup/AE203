@@ -53,9 +53,20 @@ Open `visualization/j79-stand/j79-stand.html` (or `-light.html`) in a browser. M
 
 ## Assumptions
 
-Component values are typical for a 1950s–60s turbojet (Mattingly, table 6.2, level 2) because GE does not publish them:
-ηd 0.95 · ηc 0.85 · ηb 0.98 · πb 0.95 · ηm 0.99 · ηt 0.90 · ηab 0.90 · πab 0.95 (lit) / 0.98 (unlit) · ηn 0.95 · fully expanded nozzle · Qv 43 MJ/kg · air γ 1.40, cp 1005 · combustion gas γ 1.333, cp 1148 · afterburner gas γ 1.30, cp 1240 J/(kg·K).
-On-design analysis: πc and Tt4 are fixed at every flight condition, and air mass flow scales at constant corrected flow.
+Component values are the group's choices, typical of a 1950s–60s turbojet (Mattingly, table 6.2), because GE does not publish them. They are the same values used in the hand calculation in the report:
+
+| Quantity | Value |
+|---|---|
+| Intake / compressor / turbine efficiency | ηd 0.95 · ηc 0.85 · ηt 0.89 |
+| Main burner | ηb 0.98 · πb 0.96 |
+| Shaft (mechanical) efficiency | ηm 0.99 |
+| Afterburner | ηab 0.96 · πab 0.94 (unlit duct loss neglected) |
+| Nozzle | ηn 0.97, fully expanded |
+| Fuel | Qv 43.1 MJ/kg |
+| Gas properties | air γ 1.40, cp 1005 · combustion gas γ 1.33, cp 1148 · afterburner gas γ 1.30, cp 1244 J/(kg·K) |
+| Design afterburner exit temperature | Tt7 = 1950 K |
+
+The analysis is on-design: πc and Tt4 are fixed at every flight condition, and the air mass flow scales at constant corrected flow.
 
 ## Results
 
@@ -63,34 +74,34 @@ On-design analysis: πc and Tt4 are fixed at every flight condition, and air mas
 
 | | Published | This code | Error |
 |---|---|---|---|
-| Dry thrust | 52.9 kN | 53.7 kN | +1.5 % |
-| Dry TSFC | 0.850 | 0.899 lb/(lbf·h) | +5.8 % |
-| Afterburner thrust | 79.3 kN | 79.3 kN | calibrated: Tt7 = 1831 K |
-| Afterburner TSFC | 1.965 | 1.814 lb/(lbf·h) | −7.7 % |
+| Dry thrust | 52.9 kN | 54.1 kN | +2.2 % |
+| Dry TSFC | 0.850 | 0.891 lb/(lbf·h) | +4.8 % |
+| Afterburner thrust | 79.3 kN | 79.3 kN at Tt7 = 1840 K (81.9 kN at the design 1950 K) | calibrated |
+| Afterburner TSFC | 1.965 | 1.746 lb/(lbf·h) | −11 % |
 
-**Design point M0 = 0.9, 11 km, Tt7 = 1830 K** (`02_design_point_ideal_vs_real.md`):
+**Design point: sea level, M0 = 0.9, Tt7 = 1950 K** (`02_design_point_ideal_vs_real.md`). This is the same case as the report's worked example:
 
 | | Ideal dry | Real dry | Ideal AB | Real AB |
 |---|---|---|---|---|
-| F/ṁa [N·s/kg] | 672 | 612 | 1048 | 1008 |
-| TSFC [mg/(N·s)] | 23.7 | 32.4 | 35.2 | 53.1 |
-| η th / p / o | 0.59 / 0.44 / 0.26 | 0.40 / 0.47 / 0.19 | 0.52 / 0.34 / 0.18 | 0.32 / 0.36 / 0.12 |
+| F/ṁa [N·s/kg] | 527 | 423 | 963 | 839 |
+| TSFC [mg/(N·s)] | 22.4 | 35.7 | 39.1 | 63.6 |
+| η th / p / o | 0.59 / 0.54 / 0.32 | 0.33 / 0.60 / 0.20 | 0.47 / 0.39 / 0.18 | 0.25 / 0.45 / 0.11 |
 
 **Tt7 × altitude study at M0 = 0.9** (figs 04–07), raising Tt7 from 1300 to 2200 K:
-- at sea level, F/ṁa rises from 612 to 925 N·s/kg and TSFC from 54 to 70 mg/(N·s);
-- at 11 km and above, F/ṁa rises from 789 to 1149 N·s/kg and TSFC from 44 to 58 mg/(N·s);
-- overall efficiency falls from 0.14 to 0.11.
+- at sea level, F/ṁa rises from 610 to 920 N·s/kg and TSFC from 52 to 67 mg/(N·s);
+- at 11 km and above, F/ṁa rises from 795 to 1154 N·s/kg and TSFC from 43 to 55 mg/(N·s);
+- overall efficiency falls from about 0.14 to 0.11.
 
-**Figures** in `results/figures/`: 01 validation · 02 T–s ideal vs real · 03 loss cascade · 04 parametric (real, ideal) · 05 ideal vs real vs Tt7 · 06 augmentation ratios · 07 contour maps · 08 sensitivity tornado · 09 effect of flight Mach.
+**Figures** in `results/figures/`: 01 validation · 02 T–s ideal vs real · 03 loss cascade · 04 parametric (real, ideal) · 05 ideal vs real vs Tt7 · 06 augmentation ratios · 07 contour maps · 08 sensitivity tornado · 09 effect of flight Mach (at 11 km).
 
 ## Points for the discussion (section e)
 
-1. **What the afterburner buys and costs.** At Tt7 = 1830 K it gives 1.65× the dry thrust at 11 km (1.9× at sea level), for 1.64× the TSFC. Burning at the low pressure behind the turbine is thermodynamically poor: η_th drops from 0.40 to 0.32.
-2. **Propulsive efficiency also falls**, because the jet is faster (V9 860 → 1209 m/s at 0.9 Mach). Both effects lower overall efficiency, which is why afterburners are used only for take-off, transonic acceleration and combat.
-3. **The afterburner pays off better at high speed.** At M0 = 2.0, overall efficiency with afterburner is 0.22 against 0.12 at M0 = 0.9 (fig 09). The jet velocity is then closer to the flight speed, so η_p improves. This is why the F-4 and F-104 relied on afterburning for Mach 2 flight.
-4. **Altitude:** above 11 km T0 is constant (isothermal layer), so specific thrust, TSFC and efficiencies stop changing. Thrust keeps falling with air density: 72 kN at sea level against 9 kN at 17 km for Tt7 = 1300 K.
-5. **Sensitivity** (fig 08): the nozzle, compressor and turbine efficiencies and Tt4 move specific thrust most. Afterburner combustion efficiency mainly moves TSFC (±3.5 %), with almost no effect on thrust because Tt7 is fixed.
-6. **Model limits:** the analysis is on-design, the nozzle is assumed fully expanded, and component efficiencies are assumed. These explain the remaining 6–8 % TSFC error against the published data.
+1. **What the afterburner buys and costs.** At Tt7 = 1950 K it gives 1.99× the dry thrust at sea level (1.71× at 11 km), for 1.79× the TSFC (1.64× at 11 km). Burning at the low pressure behind the turbine is thermodynamically poor: η_th drops from 0.33 to 0.25 at sea level.
+2. **Propulsive efficiency also falls,** because the jet is faster (V9 rises from 718 to 1088 m/s). Both effects lower overall efficiency, which is why afterburners are used only for take-off, transonic acceleration and combat.
+3. **The afterburner pays off better at high speed.** At 11 km, overall efficiency with afterburner is 0.23 at M0 = 2.0 against 0.12 at M0 = 0.9 (fig 09), because the jet velocity is closer to the flight speed. This is why the F-4 and F-104 relied on afterburning for Mach 2 flight.
+4. **Altitude:** above 11 km T0 is constant (isothermal layer), so specific thrust, TSFC and efficiencies stop changing. Thrust keeps falling with air density: at Tt7 = 1950 K it drops from 99 kN at sea level to 13 kN at 17 km.
+5. **Sensitivity** (fig 08): turbine and compressor efficiency, Tt4 and nozzle efficiency move specific thrust most. Afterburner combustion efficiency mainly moves TSFC (+4.7 % at 0.90, −2.8 % at 1.00), with under 0.5 % effect on thrust because Tt7 is fixed.
+6. **Model limits:** the analysis is on-design, the nozzle is assumed fully expanded, and component efficiencies are assumed. These explain the remaining 5–11 % TSFC error against the published data.
 
 ## Still to do
 

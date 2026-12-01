@@ -26,7 +26,7 @@ FIG.mkdir(parents=True, exist_ok=True)
 TAB.mkdir(parents=True, exist_ok=True)
 ps.apply()
 
-M_DES, H_DES = FLIGHT_MACH, 11_000.0
+M_DES, H_DES = FLIGHT_MACH, 0.0      # sea level, M0 = 0.9: the worked example in the report
 TT7S = np.linspace(*TT7_RANGE, 91)
 QUANTS = [
     ("specific_thrust", "Specific thrust  F/ṁₐ  [N·s/kg]", 1.0),
@@ -204,7 +204,7 @@ def loss_cascade():
                             ["F/ṁₐ [N·s/kg]", "TSFC [mg/(N·s)]", "η_o"]):
         ax.barh(y, df[col], color=[ps.IDEAL] + [ps.REAL] * (len(df) - 1), height=0.62)
         for yy, v in zip(y, df[col]):
-            ax.text(v, yy, f" {v:.3g}", va="center", fontsize=8)
+            ax.text(v, yy, f" {v:.0f}" if v >= 100 else f" {v:.3g}", va="center", fontsize=8)
         ax.set_title(lab)
         ax.set_xlim(0, df[col].max() * 1.2)
         ax.grid(axis="y", visible=False)
@@ -359,7 +359,7 @@ def sensitivity():
               ("Burner πb  0.92–0.98", "pi_b", 0.92, 0.98),
               ("Shaft ηm  0.97–1.00", "eta_m", 0.97, 1.00),
               ("Turbine ηt  0.85–0.95", "eta_t", 0.85, 0.95),
-              ("Afterburner ηab  0.85–0.95", "eta_ab", 0.85, 0.95),
+              ("Afterburner ηab  0.90–1.00", "eta_ab", 0.90, 1.00),
               ("Afterburner πab  0.92–0.98", "pi_ab", 0.92, 0.98),
               ("Nozzle ηn  0.90–1.00", "eta_n", 0.90, 1.00),
               ("Turbine inlet Tt4  1150–1270 K", "Tt4", 1150.0, 1270.0),
@@ -406,7 +406,7 @@ def mach_effect():
     for c, M in zip(cols, machs):
         tsfc, eo = [], []
         for T7 in TT7S:
-            r = real_cycle(M, H_DES, Tt7=float(T7))
+            r = real_cycle(M, 11_000.0, Tt7=float(T7))
             tsfc.append(r.TSFC_mg)
             eo.append(r.eta_overall)
             rows.append(dict(M0=M, Tt7=T7, TSFC_mg_per_Ns=r.TSFC_mg, eta_overall=r.eta_overall,
@@ -418,7 +418,7 @@ def mach_effect():
     for ax in axs:
         ax.set_xlabel("Afterburner exit temperature Tt7 [K]")
     axs[1].legend(fontsize=8, loc="center right")
-    fig.suptitle(f"Afterburner at different flight speeds, h = {H_DES/1000:.0f} km", fontweight="bold")
+    fig.suptitle("Afterburner at different flight speeds, h = 11 km", fontweight="bold")
     fig.tight_layout()
     ps.save(fig, FIG / "09_mach_effect.png")
     pd.DataFrame(rows).to_csv(TAB / "07_mach_effect.csv", index=False)

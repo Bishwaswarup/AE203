@@ -13,9 +13,9 @@ Published data (sources in README.md):
   * SFC: 0.85 lb/(lbf h) dry, 1.965 lb/(lbf h) with afterburner.
   * Length 208.7 in (5.30 m), diameter 39.1 in (0.99 m), dry weight 3,850 lb (1,750 kg).
 
-Values marked ASSUMED are typical component figures of merit for a 1950s-60s
-turbojet (Mattingly, "Elements of Propulsion", table 6.2, technology level 2),
-because GE does not publish them.
+Values marked ASSUMED are component figures of merit chosen by the group
+(typical of a 1950s-60s turbojet, Mattingly "Elements of Propulsion" table 6.2),
+because GE does not publish them. They match the hand calculation in the report.
 """
 from dataclasses import dataclass
 
@@ -41,31 +41,31 @@ class EngineData:
     dry_mass_kg: float = 1750.0
 
     # ---- fuel (JP-4 / JP-5) ---------------------------------------------------
-    Q_v: float = 43_000e3                  # J/kg, lower heating value
+    Q_v: float = 43_100e3                  # J/kg, lower heating value
 
     # ---- afterburner exit temperature (design value, task variable) ----------
-    Tt7: float = 1830.0                    # K, calibrated so SLS max thrust = 79.3 kN (scripts/run_analysis.py)
+    Tt7: float = 1950.0                    # K, design value (group's choice); calibration in run_analysis.py
 
     # ---- gas properties --------------------------------------------------------
     gamma_a: float = 1.40                  # air: intake, compressor
     cp_a: float = 1005.0                   # J/(kg K)
-    gamma_g: float = 4.0 / 3.0             # combustion gas: turbine, dry nozzle
+    gamma_g: float = 1.33                   # combustion gas: turbine, dry nozzle
     cp_g: float = 1148.0
     gamma_ab: float = 1.30                 # afterburner gas
-    cp_ab: float = 1240.0
+    cp_ab: float = 1244.0
 
     # ---- component efficiencies (ASSUMED) -------------------------------------
     eta_d: float = 0.95                    # intake isentropic efficiency (subsonic part)
     mil_spec_shock: bool = True            # add MIL-E-5007D shock loss above M0 = 1
     eta_c: float = 0.85                    # compressor isentropic efficiency
     eta_b: float = 0.98                    # main combustor efficiency
-    pi_b: float = 0.95                     # main combustor total-pressure ratio
+    pi_b: float = 0.96                     # main combustor total-pressure ratio
     eta_m: float = 0.99                    # mechanical (shaft) efficiency
-    eta_t: float = 0.90                    # turbine isentropic efficiency
-    eta_ab: float = 0.90                   # afterburner combustion efficiency
-    pi_ab: float = 0.95                    # afterburner total-pressure ratio (lit)
-    pi_ab_dry: float = 0.98                # afterburner duct pressure ratio (unlit)
-    eta_n: float = 0.95                    # nozzle isentropic efficiency
+    eta_t: float = 0.89                    # turbine isentropic efficiency
+    eta_ab: float = 0.96                   # afterburner combustion efficiency
+    pi_ab: float = 0.94                    # afterburner total-pressure ratio (lit)
+    pi_ab_dry: float = 1.00                # unlit afterburner duct: loss neglected
+    eta_n: float = 0.97                    # nozzle isentropic efficiency
     # nozzle assumed fully expanded (P9 = P0): J79 has a variable C-D nozzle
 
 

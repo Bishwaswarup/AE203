@@ -50,20 +50,20 @@ Symbol & Meaning & Value used \\
 $\pi_c$ & compressor pressure ratio & 13.5 (published) \\
 $T_{04}$ & turbine inlet temperature & 1210 K (published) \\
 $\mdot_{a,\mathrm{SLS}}$ & air mass flow, sea-level static & 77.1 kg/s (published) \\
-$Q_v$ & fuel lower heating value (JP-4/JP-5) & 43\,000 kJ/kg \\
-$T_{07}$ & afterburner exit temperature & 1300--2200 K; design 1830 K \\
+$Q_v$ & fuel lower heating value (JP-4/JP-5) & 43\,100 kJ/kg \\
+$T_{07}$ & afterburner exit temperature & 1300--2200 K; design 1950 K \\
 $\gamma_a,\ c_{pa}$ & air & 1.40, 1005 J/(kg\,K) \\
-$\gamma_g,\ c_{pg}$ & combustion gas (turbine, dry nozzle) & 1.333, 1148 J/(kg\,K) \\
-$\gamma_{ab},\ c_{p,ab}$ & afterburner gas & 1.30, 1240 J/(kg\,K) \\
+$\gamma_g,\ c_{pg}$ & combustion gas (turbine, dry nozzle) & 1.33, 1148 J/(kg\,K) \\
+$\gamma_{ab},\ c_{p,ab}$ & afterburner gas & 1.30, 1244 J/(kg\,K) \\
 $\eta_d$ & intake isentropic efficiency & 0.95 \\
-$\eta_c,\ \eta_t,\ \eta_m$ & compressor, turbine, mechanical efficiency & 0.85, 0.90, 0.99 \\
-$\eta_b,\ \pi_b$ & main combustor efficiency, pressure ratio & 0.98, 0.95 \\
-$\eta_{ab},\ \pi_{ab}$ & afterburner efficiency, pressure ratio & 0.90, 0.95 / 0.98 \\
-$\eta_n$ & nozzle efficiency ($P_9=P_0$) & 0.95 \\
+$\eta_c,\ \eta_t,\ \eta_m$ & compressor, turbine, mechanical efficiency & 0.85, 0.89, 0.99 \\
+$\eta_b,\ \pi_b$ & main combustor efficiency, pressure ratio & 0.98, 0.96 \\
+$\eta_{ab},\ \pi_{ab}$ & afterburner efficiency, pressure ratio & 0.96, 0.94 / 1.00 \\
+$\eta_n$ & nozzle efficiency ($P_9=P_0$) & 0.97 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Gas constants: $R = \dfrac{\gamma-1}{\gamma}\,c_p$ for each gas. Component efficiencies are assumed typical values for a 1950s--60s turbojet (Mattingly table 6.2, level 2).
+Gas constants: $R = \dfrac{\gamma-1}{\gamma}\,c_p$ for each gas. Component efficiencies are the group's assumed values, typical of a 1950s--60s turbojet (Mattingly table 6.2, level 2); the unlit afterburner duct loss is neglected.
 
 %-----------------------------------------------------------------
 \section{Atmosphere (ISA)}
@@ -186,14 +186,14 @@ Dry ideal check: $\eta_{th} = 1 - 1/(\tau_r\tau_c)$ (Brayton), verified in \code
 %-----------------------------------------------------------------
 \section{Numerical procedure}
 \textbf{Parametric study:} $T_{07}$ from 1300 to 2200 K (91 points) at altitudes 0, 3, 6, 9, 11, 14, 17 km, $M_0 = 0.9$, ideal and real; afterburner-off point added for reference.
-\textbf{Calibration:} bisection on $T_{07}$ so that the real cycle gives the published sea-level static maximum thrust (79.3 kN); result $T_{07}=1831$ K.
-\textbf{Sensitivity:} one parameter at a time to a low and high value at the design point ($M_0=0.9$, 11 km, $T_{07}=1830$ K).
+\textbf{Calibration:} bisection on $T_{07}$ so that the real cycle gives the published sea-level static maximum thrust (79.3 kN); result $T_{07}=1840$ K.
+\textbf{Sensitivity:} one parameter at a time to a low and high value at the design point ($M_0=0.9$, sea level, $T_{07}=1950$ K).
 \textbf{Loss cascade:} starting from the ideal cycle, losses are switched on one at a time.
 \textbf{$T$--$s$ diagram:} $s-s_0 = c_p\ln(T/T_0) - R\ln(P/P_0)$, with gas properties of each station and linear blending through the burners.
 
 %-----------------------------------------------------------------
 \section{Worked example: design point}
-$M_0 = 0.9$, $z = 11$ km, afterburner lit, $T_{07}=1830$ K.
+$M_0 = 0.9$, sea level, afterburner lit, $T_{07}=1950$ K.
 
 \begin{center}
 \small
@@ -202,22 +202,24 @@ $M_0 = 0.9$, $z = 11$ km, afterburner lit, $T_{07}=1830$ K.
 \toprule
 Step & Real cycle & Ideal cycle \\
 \midrule
-ISA, \eqref{eq:V0} & $T_0=216.8$ K, $P_0=22.70$ kPa, $V_0=265.7$ m/s & same \\
-\eqref{eq:intake}, \eqref{eq:P02} & $T_{02}=251.9$ K, $P_{02}=37.46$ kPa & $P_{02}=38.39$ kPa \\
-\eqref{eq:comp} & $T_{03}=578.9$ K, $P_{03}=505.8$ kPa & $T_{03}=529.9$ K, $P_{03}=518.3$ kPa \\
-\eqref{eq:fb} & $f_b = 0.01981$, $P_{04}=480.5$ kPa & $f_b = 0.0159$ \\
-\eqref{eq:T05}, \eqref{eq:P05} & $T_{05}=926.4$ K, $P_{05}=143.8$ kPa & $T_{05}=932.0$ K, $P_{05}=207.9$ kPa \\
-\eqref{eq:fab} & $f_{ab}=0.03375$, $P_{07}=136.6$ kPa & $f_{ab}=0.02099$ \\
-\eqref{eq:V9} & $T_9 = 1240$ K, $V_9 = 1209$ m/s, $M_9=1.78$ & $T_9=972$ K, $V_9=1313$ m/s \\
-\eqref{eq:F} & $F/\mdot_a = 1008$ N\,s/kg & $1048$ N\,s/kg \\
-\eqref{eq:tsfc} & TSFC $=53.1$ mg/(N\,s) $=1.875$ lb/(lbf\,h) & $35.2$ mg/(N\,s) \\
-\eqref{eq:eta} & $\eta_{th}=0.319$, $\eta_p=0.365$, $\eta_o=0.116$ & $0.522,\ 0.337,\ 0.176$ \\
-Thrust & $\mdot_a = 30.5$ kg/s, $F = 30.7$ kN & $F=32.7$ kN \\
+ISA, \eqref{eq:V0} & $T_0=288.15$ K, $P_0=101.33$ kPa, $V_0=306.3$ m/s & same \\
+\eqref{eq:intake}, \eqref{eq:P02} & $T_{02}=334.8$ K, $P_{02}=167.2$ kPa & $P_{02}=171.4$ kPa \\
+\eqref{eq:comp} & $T_{03}=769.5$ K, $P_{03}=2258$ kPa & $T_{03}=704.3$ K, $P_{03}=2314$ kPa \\
+\eqref{eq:fb} & $f_b = 0.01507$, $P_{04}=2167$ kPa & $f_b = 0.01179$ \\
+\eqref{eq:T05}, \eqref{eq:P05} & $T_{05}=831.3$ K, $P_{05}=378.0$ kPa & $T_{05}=840.5$ K, $P_{05}=646.3$ kPa \\
+\eqref{eq:fab} & $f_{ab}=0.03835$, $P_{07}=355.3$ kPa & $f_{ab}=0.02587$ \\
+\eqref{eq:V9} & $T_9 = 1475$ K, $V_9 = 1088$ m/s, $M_9=1.47$ & $T_9=1148$ K, $V_9=1269$ m/s \\
+\eqref{eq:F} & $F/\mdot_a = 839.4$ N\,s/kg & $963.0$ N\,s/kg \\
+\eqref{eq:tsfc} & TSFC $=63.6$ mg/(N\,s) $=2.25$ lb/(lbf\,h) & $39.1$ mg/(N\,s) \\
+\eqref{eq:eta} & $\eta_{th}=0.250$, $\eta_p=0.446$, $\eta_o=0.112$ & $0.467,\ 0.389,\ 0.182$ \\
+Thrust & $\mdot_a = 118.1$ kg/s, $F = 99.1$ kN & $F=116.5$ kN \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\textbf{Validation at sea-level static} (published J79-GE-17 in brackets): dry thrust 53.7 kN (52.9), dry TSFC 0.899 (0.85) lb/(lbf\,h); afterburner thrust 79.3 kN (79.3, calibrated), afterburner TSFC 1.81 (1.965) lb/(lbf\,h).
+\textbf{Afterburner off} at the same condition: $V_9=718.3$ m/s, $F/\mdot_a=422.8$ N\,s/kg, TSFC $=35.7$ mg/(N\,s), $\eta_{th}=0.331$, $\eta_p=0.603$, $\eta_o=0.199$.
+
+\textbf{Validation at sea-level static} (published J79-GE-17 in brackets): dry thrust 54.1 kN (52.9), dry TSFC 0.891 (0.85) lb/(lbf\,h); afterburner thrust 79.3 kN (79.3, reached at $T_{07}=1840$ K), afterburner TSFC 1.75 (1.965) lb/(lbf\,h).
 
 \section*{References}
 \small

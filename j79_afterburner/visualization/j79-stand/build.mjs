@@ -268,7 +268,7 @@ const R_MAX = EXIT_DRY * Math.sqrt(1.75);
 const radii = Array.from({ length: R_STATES }, (_, i) => EXIT_DRY + ((R_MAX - EXIT_DRY) * i) / (R_STATES - 1));
 const NOZZLES = radii.map((r) => nozzle(r));
 
-const START = { T7: 1830, h: 11 };
+const START = { T7: 1950, h: 0 };
 const r0 = realJ79(0.9, START.h * 1000, START.T7);
 const svg = k.figureSvg({
   width: W,
@@ -303,7 +303,7 @@ const readout = document.querySelector("[data-readout]");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const OFF = 1100;   // below this the afterburner is unlit
-const TOUR = [[OFF - 100, 11], [1400, 11], [1830, 11], [2200, 11], [1830, 0], [1830, 6], [1830, 17], [OFF - 100, 0]];
+const TOUR = [[OFF - 100, 0], [1400, 0], [1950, 0], [2200, 0], [1950, 6], [1950, 11], [1950, 17], [OFF - 100, 11]];
 let T7 = ${START.T7}, h = ${START.h}, tT = T7, th = h, shownF = ${r0.Fm}, shownR = EXIT_DRY * Math.sqrt(${r0.area}), frame = 0, last = 0, clock = 0, touring = true, visible = false, idle = 0, nozIdx = -1;
 function model() {
   return realJ79(0.9, h * 1000, T7 < OFF ? null : Math.max(T7, 1150));
@@ -369,7 +369,7 @@ const body = k.plateHtml({
   ],
   caption:
     "General Electric J79-GE-17 (F-4E Phantom II): 17-stage compressor at pressure ratio 13.5, 77 kg/s of air, turbine inlet 1210 K, 52.9 kN dry and 79.3 kN with afterburner. The readout is computed live at Mach 0.9 by the same real-cycle model as the report. The nozzle opening follows the choked-throat area A8 ∝ ṁ√Tt7 / Pt7, relative to the dry setting.",
-  body: `<div class="iso-stage" tabindex="0" role="slider" aria-label="J79 thrust stand: left and right arrows change the afterburner temperature, up and down change altitude" aria-valuemin="0" aria-valuemax="2200" aria-valuenow="1830">${svg}</div>`,
+  body: `<div class="iso-stage" tabindex="0" role="slider" aria-label="J79 thrust stand: left and right arrows change the afterburner temperature, up and down change altitude" aria-valuemin="0" aria-valuemax="2200" aria-valuenow="1950">${svg}</div>`,
 });
 
 const file = THEME === "light" ? "j79-stand-light.html" : "j79-stand.html";

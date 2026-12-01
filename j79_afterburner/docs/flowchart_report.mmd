@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph S1 ["1 · Set-up"]
+        direction TB
+        A([Start]) --> B[/"Engine data<br/>πc, Tt4, ṁ, Qv<br/>γ, cp of air, gas, AB gas<br/>component η and π"/]
+        B --> C[/"Sweep ranges<br/>Tt7 = 1300…2200 K<br/>h = 0…17 km, M0 = 0.9"/]
+        C --> D["Next (h, Tt7)<br/>ISA → T0, P0<br/>V0 = M0·a0"]
+    end
+    subgraph S2 ["2 · Real cycle at one point"]
+        direction TB
+        E["Intake 0→2<br/>T02, P02 (ηd)"] --> F["Compressor 2→3<br/>T03 (ηc), P03 = πc·P02"]
+        F --> G["Combustor 3→4<br/>f_b (ηb), P04 = πb·P03"]
+        G --> H["Turbine 4→5<br/>T05 from work balance (ηm)<br/>P05 from ηt"]
+        H --> I{"Afterburner<br/>lit?"}
+        I -- yes --> J["5→7: f_ab (ηab)<br/>P07 = πab·P05"]
+        I -- no --> K["5→7: f_ab = 0<br/>T07 = T05"]
+        J --> L["Nozzle 7→9, P9 = P0<br/>T9 (ηn), V9"]
+        K --> L
+        L --> M["F/ṁ, TSFC<br/>η_th, η_p, η_o<br/>thrust from ṁ"]
+    end
+    subgraph S3 ["3 · Post-processing"]
+        direction TB
+        N{"More (h, Tt7)<br/>points?"} -- "no" --> O["Ideal cycle<br/>(all η, π = 1)"]
+        N -- "yes" --> N2(["go to Next (h, Tt7)<br/>in column 1"])
+        O --> Q["Validation vs<br/>published data"]
+        Q --> R["Sensitivity<br/>one input at a time"]
+        R --> S[/"Tables, plots,<br/>T–s diagram"/]
+        S --> T([End])
+    end
+    D --> E
+    M --> N
+    classDef default fill:#ffffff,stroke:#1c5cab,stroke-width:1.5px,color:#111111
+    classDef dec fill:#eef4fb,stroke:#1c5cab,stroke-width:1.5px,color:#111111
+    class I,N dec
+    style S1 fill:#f7f7f5,stroke:#999999
+    style S2 fill:#f7f7f5,stroke:#999999
+    style S3 fill:#f7f7f5,stroke:#999999
